@@ -4,12 +4,12 @@
 
 ## 日志级别
 
-| 级别 | 使用场景 |
-|------|----------|
-| `ERROR` | 当前操作失败且需要排查，或发生未预期系统异常 |
-| `WARN` | 可恢复的异常状态、限流、降级、重试耗尽或可疑行为 |
-| `INFO` | 有审计或运营价值的关键业务节点，不记录每个普通 CRUD |
-| `DEBUG` | 开发诊断信息，生产通常关闭 |
+| 级别    | 使用场景                                            |
+| ------- | --------------------------------------------------- |
+| `ERROR` | 当前操作失败且需要排查，或发生未预期系统异常        |
+| `WARN`  | 可恢复的异常状态、限流、降级、重试耗尽或可疑行为    |
+| `INFO`  | 有审计或运营价值的关键业务节点，不记录每个普通 CRUD |
+| `DEBUG` | 开发诊断信息，生产通常关闭                          |
 
 参数校验失败、资源不存在等预期客户端错误通常使用 `WARN` 或 `DEBUG`，不要全部记录为 `ERROR` 并打印完整堆栈。
 
@@ -22,7 +22,7 @@ try {
     remoteClient.send(command);
 } catch (RemoteException e) {
     log.error("通知发送失败: noticeId={}, provider={}", noticeId, provider, e);
-    throw new BusinessException(ResultCode.THIRD_PARTY_SERVICE_ERROR);
+    throw new BusinessException("通知发送失败", e);
 }
 ```
 

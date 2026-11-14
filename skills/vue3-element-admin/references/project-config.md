@@ -13,16 +13,18 @@
 
 当前项目常用变量包括：
 
-| 变量                      | 用途               |
-| ------------------------- | ------------------ |
-| `VITE_APP_PORT`           | 开发服务端口       |
-| `VITE_APP_TITLE`          | 应用标题           |
-| `VITE_APP_BASE_API`       | 请求前缀           |
-| `VITE_APP_API_URL`        | 代理目标或接口地址 |
-| `VITE_MOCK_DEV_SERVER`    | 开发 Mock 开关     |
-| `VITE_APP_TENANT_ENABLED` | 多租户开关         |
+| 变量                  | 用途             |
+| --------------------- | ---------------- |
+| `APP_PORT`            | 开发服务端口     |
+| `VITE_APP_TITLE`      | 应用标题         |
+| `VITE_API_BASE`       | 浏览器请求前缀   |
+| `API_PROXY_TARGET`    | 开发代理目标     |
+| `VITE_MOCK_ENABLED`   | 开发 Mock 开关   |
+| `VITE_TENANT_ENABLED` | 多租户开关       |
+| `VITE_AI_ENABLED`     | AI 功能入口开关  |
+| `VITE_OIDC_ENABLED`   | 统一认证入口开关 |
 
-新增变量时同时更新环境类型声明和需要的环境文件；不要把密钥或生产凭据提交到 Skill、源码或示例中。
+`APP_PORT` 和 `API_PROXY_TARGET` 只供 Vite 配置读取，不添加 `VITE_` 前缀暴露给浏览器。新增客户端变量时同步环境类型声明和环境文件；不要把密钥或生产凭据提交到 Skill、源码或示例中。
 
 ## 存储键
 

@@ -1,165 +1,72 @@
 # 注释与 Javadoc
 
-仅在新增公共契约、整理注释或审查文档质量时读取本文件。
+本文件规定 参考实现 的注释格式。多行排版、中文说明及标签取舍属于项目约定，不冒充所有 Java 项目的通用规则。
 
-## 核心目标
+## 格式
 
-注释应减少理解和维护成本。优先解释代码无法自行表达的信息：业务约束、设计原因、副作用、线程或事务要求、输入格式、失败条件和兼容性决定。
+| 成员                                                 | 形式                                   |
+| ---------------------------------------------------- | -------------------------------------- |
+| 类、接口、枚举、record、注解类型                     | 多行 Javadoc                           |
+| 业务方法，包括私有业务方法                           | 多行 Javadoc                           |
+| 接口实现与重写方法                                   | 可继承已有契约；新增约束写多行 Javadoc |
+| 字段与枚举值                                         | 需要时用 `//`；已有 Schema 不重复描述  |
+| 实现原因、事务与并发边界                             | 相关语句上方的 `//`                    |
+| 普通 getter/setter、纯装配构造器、测试方法、匿名回调 | 不机械添加文档                         |
 
-代码变化时同步修改注释。过时或与实现冲突的注释必须修正或删除。
-
-## 规则等级
-
-### 必须
-
-- 公共扩展点、跨模块接口、Port/Adapter 契约和存在非显然约束的方法使用 Javadoc。
-- 参数存在格式、范围、单位、空值语义或安全约束时说明这些约束。
-- 返回值可能为 `null`、空集合、部分结果或特殊状态时说明其语义。
-- 方法会抛出调用方需要处理的异常时使用 `@throws` 说明触发条件。
-- 方法内部注释放在相关语句上方，解释“为什么”，不复述下一行代码。
-- 删除无用途的注释代码；确需暂留时写明原因和清理条件。
-
-### 建议
-
-- 面向调用方的公共类写一句清晰摘要，必要时补充职责和边界。
-- 稳定公共 API 用 `@since` 标明引入版本，值取项目当前版本号，升版本时一起改；普通内部类不强制。
-- API 字段使用 `@Schema` 说明协议含义，Javadoc 只补充领域约束，避免重复维护相同文案。
-- 枚举值含义不直观时逐项说明；名称已经完整表达语义时无需制造重复注释。
-
-### 可选项目约定
-
-- `@author` 沿用项目既有的作者约定，不要自创值（具体写谁由项目定），也不要求每个类都加。
-- 不强制中文 Javadoc 首句以英文句号 `.` 结尾。
-
-## Summary 写法
-
-如果项目确实发布 Javadoc 并依赖摘要索引，优先显式使用 `{@summary}`：
+类和方法的 `/**`、正文与 `*/` 各占一行，即使正文只有一句。禁止将类、接口、record 或方法写成 `/** 一句话 */`。
 
 ```java
 /**
- * {@summary 创建新用户}
- * 校验用户名唯一性，并在同一事务内分配角色。
- */
-```
-
-普通中文注释可以使用自然中文标点。英文句号加空格只是传统 Doclet 识别首句的一种方式，不应升级成所有代码必须遵守的社区规范。
-
-## 标签使用
-
-- `@param`：说明约束和语义，不重复参数类型。
-- `@return`：说明结果含义和特殊值；`void` 方法不写。
-- `@throws`：说明异常类型及触发条件。
-- `@since`：标明引入版本，取项目当前版本号（`pom.xml` 的 `version`），不写日期。
-- `@deprecated`：与 `@Deprecated` 同时使用，并给出替代方案。
-- `{@link}`：正文中的主要关联。
-- `@see`：附加参考，不替代正文。
-
-常用块标签顺序保持项目一致，例如 `@param` → `@return` → `@throws` → `@since` → `@see` → `@deprecated`；类级 `@author` 若保留，放在 `@since` 之前。
-
-## 推荐示例
-
-### Controller
-
-Controller 已有 `@Operation` 时，方法 Javadoc 只补充 OpenAPI 注解未表达的重要行为：
-
-```java
-/**
- * {@summary 创建用户}
- * 用户名必须唯一；成功后返回新用户 ID。
+ * 保存已验证的会话身份及访问凭证期限。
  *
- * @param form 创建参数
- * @return 新用户 ID
- * @throws BusinessException 用户名已经存在
+ * @since 4.12.0
  */
-@PostMapping
-public Result<Long> create(@Valid @RequestBody UserCreateForm form) {
-    return Result.success(userService.createUser(form));
+public record AuthenticatedSession(...) {
 }
-```
 
-如果 `@Operation` 和类型已经完整表达普通 CRUD 行为，可以不再写重复的方法 Javadoc。
-
-### Service 或 Port
-
-```java
 /**
- * {@summary 创建用户并分配角色}
- * 实现必须保证用户和角色关系一致提交，密码只保存强哈希。
- *
- * @param form 创建参数，用户名和角色列表必填
- * @return 新用户 ID
- * @throws BusinessException 用户名已存在或角色不可用
+ * 轮换刷新凭证并重新加载账号权限。
  */
-Long createUser(UserCreateForm form);
-```
-
-### 字段
-
-```java
-@Schema(description = "用户状态", allowableValues = {"0", "1"})
-private Integer status;
-
-/** 以秒为单位；-1 表示永不过期。 */
-private Integer accessTokenTimeToLive;
-```
-
-第一项由 `@Schema` 足以表达，不必再复制一份 Javadoc；第二项包含非显然的单位和特殊值，值得保留。
-
-### Port 与 Adapter
-
-```java
-/**
- * {@summary 用户认证查询端口}
- * framework 只依赖本接口，不依赖 system 的 Service 或 Entity。
- */
-public interface UserAuthenticationPort {
-    SecurityUser findByUsername(String username);
-}
-
-/** 实现 {@link UserAuthenticationPort}，将认证查询委托给 system 模块。 */
-public class UserAuthenticationAdapter implements UserAuthenticationPort {
+public TokenPair refresh(String refreshToken) {
+    ...
 }
 ```
 
-## 方法内部注释
+## 内容
+
+- 类写职责，方法写动作和对象；先改好命名，不靠长注释解释含糊名称。
+- 摘要一行即可。有真实的参数限制、特殊结果或调用约束时再补充，不写实现流水。
+- 不逐行翻译代码，不堆叠“统一、集中、唯一入口、权威状态”等修饰。
+- 方法内部需要说明事务、并发或清理原因时，用就近的短行注释。
+- 完整状态机、流程、例子、迁移说明放在项目 `docs`。
+- 修改代码后核对注释；过时的结论不能因原先有文档而保留。
 
 ```java
-// 使用独立事务，避免审计写入失败回滚主业务。
-auditService.recordInNewTransaction(event);
+// 事务回滚时不发布可用会话。
+afterCommit(() -> publishSession(session));
 
-/*
- * Flowable 历史查询不保证业务展示顺序，必须在转换后按开始时间排序。
- */
-history.sort(comparing(HistoryItem::getStartTime));
+// 只归还当前任务的预算，避免迟到回调影响新任务。
+releaseBudget(task);
 ```
 
-以下注释没有价值：
+## 标签
 
-```java
-// 查询用户
-User user = userMapper.selectById(id);
+- `@param`：说明类型没有表达的格式、单位、范围或空值语义。
+- `@return`：说明特殊返回值；void 方法不写，禁止空标签。
+- `@throws`：只列调用方需要处理的失败条件，不罗列所有内部异常。
+- `@since`：记录首次引入版本，不随项目版本升级修改历史标签。
+- `@author`：保留已有署名，不自创或替维护者署名。
+- `{@link}`：用于已存在的关联类型，不将所有名词都做成链接。
+- `@deprecated`：与 @Deprecated 配合，写出实际替代方法。
 
-// 返回成功
-return Result.success();
-```
+不强制使用 `{@summary}`。已有 @Operation、@Schema 时，避免再复制整段协议说明；需要方法摘要时保持简短。
 
-## TODO 与 FIXME
+## 自查
 
-标记必须包含可以执行的说明；项目需要责任人或期限时再加入，不强制一种固定日期格式：
+1. 类、方法文档是否展开多行，且摘要与实际职责一致？
+2. 是否缺少业务方法说明，或把方法文档写成了行注释？
+3. 是否保留了必要的事务、并发和清理原因？
+4. 是否出现空标签、重复 Schema、失真的 @since 或伪造作者？
+5. 是否混入装饰线、注释掉的实现、真实密码或令牌？
 
-```java
-// TODO: 表单发布后改为通过领域事件刷新缓存。
-// FIXME: 并发发布可能重复递增版本号，需要增加乐观锁。
-```
-
-能立即修复的问题不要留下 TODO。
-
-## 审查清单
-
-- 注释是否与当前包名、配置键、返回结构和异常类型一致？
-- 是否解释了约束和原因，而不是翻译代码？
-- `@param`、`@return`、`@throws` 是否只在有信息量时出现？
-- `@since` 是否与项目当前版本号一致，`@author` 是否沿用既有约定而不是自创？
-- `@Schema` 与 Javadoc 是否重复或冲突？
-- 是否意外记录或示例化了真实密码、Token、密钥等敏感信息？
-- 注释中提到的类型和链接是否真实存在？
+语法参考：[Oracle Javadoc](https://docs.oracle.com/en/java/javase/17/docs/specs/javadoc/doc-comment-spec.html)。内容与排版参考 [Alibaba 注释规约](https://github.com/alibaba/p3c/blob/master/p3c-gitbook/编程规约/注释规约.md) 和 [Google Java Style](https://google.github.io/styleguide/javaguide.html#s7-javadoc)。两者的覆盖范围与标签取舍不同，以本项目明确的多行要求为准，不混称为社区统一强制规则。

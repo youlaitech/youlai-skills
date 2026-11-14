@@ -1,6 +1,6 @@
 ---
 name: nestjs
-description: Develop, review, diagnose, and refactor NestJS backends while respecting the repository's existing architecture. Use for NestJS modules, controllers, providers, DTO validation, persistence, authentication and authorization, configuration, security, and tests. Inspect the project first; do not force REST, TypeORM, JWT, or a new directory taxonomy when the codebase uses different choices.
+description: 用于 NestJS 后端的开发、审查、诊断与重构，在尊重仓库既有架构的前提下处理模块、控制器、DTO 校验、持久化、认证授权、配置、安全与测试。适用于修改 NestJS 代码时；先检查仓库，不强制 REST、TypeORM、JWT 或新的目录划分。
 ---
 
 # NestJS 工程实践
@@ -25,7 +25,7 @@ description: Develop, review, diagnose, and refactor NestJS backends while respe
 ## 项目兼容原则
 
 - 不强制 REST、TypeORM、JWT、MySQL、Redis 或 Swagger；仅在仓库已经采用或用户明确要求时使用。
-- 不为追求“标准目录”批量改名。对于有来项目，保留 `auth/`、`system/user/`、`system/role/`、`system/menu/`、`system/dept/`、`file/`、`message/`、`codegen/`、`common/`、`config/` 等现有业务语义。
+- 不为追求“标准目录”批量改名。对于既有项目，保留 `auth/`、`system/user/`、`system/role/`、`system/menu/`、`system/dept/`、`file/`、`message/`、`codegen/`、`common/`、`config/` 等现有业务语义。
 - 不要求把 `system/dept` 改成 `organization`，也不要求把角色、菜单和权限统一迁入 `authorization`。
 - 沿用项目的包管理器、格式化规则、响应结构、异常基类和数据库访问模式；发现明显缺陷时说明风险并做局部修正。
 

@@ -1,119 +1,70 @@
 # 新增 API 与页面
 
-在新增或重构业务页面时读取本文。先检查同领域 API、相邻页面和后端契约；本文示例不是必须复制的脚手架。
+先读同领域 API、相邻页面和后端契约。本文说明接入方式，不要求复制整套脚手架。
 
 ## 选择页面模式
 
-| 场景                                   | 推荐模式      | 现有参考                                                       |
-| -------------------------------------- | ------------- | -------------------------------------------------------------- |
-| 列表、表单、权限分配、拖拽等自定义交互 | Composables   | `src/views/system/role/index.vue`                              |
-| 仪表盘、详情、设置                     | 简单页面      | `src/views/dashboard/index.vue`、`src/views/workspace/account/index.vue` |
-| 标准增删改查且明确采用配置驱动         | 配置驱动 CRUD | `src/views/demo/table/crud/`                                   |
+| 场景                           | 选择                                                   |
+| ------------------------------ | ------------------------------------------------------ |
+| 普通分页、自定义表单、权限分配 | 复用 `usePageTable`、`useTableSelection`，交互留在页面 |
+| 标准增删改查，希望减少页面代码 | 使用 `CrudPage`，按需配置字段、权限和插槽              |
+| 仪表盘、详情、设置             | 直接组合 API、状态和组件                               |
 
-维护既有页面时保留当前模式。只有新增页面且没有相邻模式可复用时，才默认选择 Composables。
+维护页面沿用现有模式；用户要求重新封装时再统一迁移。两种列表方案供使用者选择，不把普通管理页强制迁入 CRUD。
 
-## API 模块
+## 类型与 API
 
-业务 API 通常采用以下结构：
-
-```text
-src/api/system/role/
-├── index.ts
-└── types.ts
-```
-
-复用公共类型，不重复声明分页结构：
+较完整的业务 API 使用 `index.ts` + `types.ts`。小模块可以保留单文件，不为目录齐整增加空壳。
 
 ```typescript
-import type { BaseQueryParams } from "@/api/common";
+import type { PageQuery } from "@/api/common";
 
-export interface RoleQueryParams extends BaseQueryParams {
+/**
+ * 用户列表查询条件。
+ */
+export interface UserQuery extends PageQuery {
   keywords?: string;
-}
-
-export interface RoleItem {
-  id: string;
-  code: string;
-  name: string;
-  status: number;
-}
-
-export interface RoleForm {
-  id?: string;
-  code: string;
-  name: string;
-  status: number;
+  status?: number;
 }
 ```
 
-字段是否可选由真实接口和表单生命周期决定，不要为了省事把所有字段都标成可选。
-
-API 使用项目现有的对象字面量风格：
+分页、排序直接复用公共类型。非分页查询不继承 `PageQuery`；其他字段按真实请求声明。
 
 ```typescript
-import type { OptionItem, PageResult } from "@/api/common";
+import type { PageResult } from "@/api/common";
 import request from "@/utils/request";
+import type { UserItem, UserQuery } from "./types";
 
-import type { RoleForm, RoleItem, RoleQueryParams } from "./types";
+const USER_BASE_URL = "/api/v1/users";
 
-const ROLE_BASE_URL = "/api/v1/roles";
-
-const RoleAPI = {
-  /** 获取角色分页数据 */
-  getPage(params: RoleQueryParams) {
-    return request<unknown, PageResult<RoleItem>>({
-      url: ROLE_BASE_URL,
+const UserAPI = {
+  /**
+   * 获取用户分页列表。
+   */
+  getPage(query: UserQuery) {
+    return request<unknown, PageResult<UserItem>>({
+      url: USER_BASE_URL,
       method: "get",
-      params,
+      params: query,
     });
-  },
-
-  /** 获取角色选项 */
-  getOptions() {
-    return request<unknown, OptionItem[]>({
-      url: `${ROLE_BASE_URL}/options`,
-      method: "get",
-    });
-  },
-
-  /** 获取角色表单数据 */
-  getFormData(id: string) {
-    return request<unknown, RoleForm>({
-      url: `${ROLE_BASE_URL}/${id}/form`,
-      method: "get",
-    });
-  },
-
-  /** 新增角色 */
-  create(data: RoleForm) {
-    return request({ url: ROLE_BASE_URL, method: "post", data });
-  },
-
-  /** 更新角色 */
-  update(id: string, data: RoleForm) {
-    return request({ url: `${ROLE_BASE_URL}/${id}`, method: "put", data });
-  },
-
-  /** 批量删除角色 */
-  deleteByIds(ids: string) {
-    return request({ url: `${ROLE_BASE_URL}/${ids}`, method: "delete" });
   },
 };
 
-export default RoleAPI;
+export default UserAPI;
 export * from "./types";
 ```
 
-遵守以下边界：
+这是方法接入片段，`UserItem` 等业务类型复用当前模块。新增 API 前核对真实 URL、请求和响应，不从示例推断接口存在。
 
-- `request` 已在业务成功时返回响应中的 `data`，调用端不要再访问 `.data`。
-- 方法名和 URL 以现有后端契约为准；不要从示例臆造批量删除、导出或表单回显接口。
-- 导出文件时复用相邻 API 的 `responseType`、下载和错误处理方式。
-- 后端返回的标识类型可能是 `string` 或 `number`；串联、路由和批量删除前确认实际类型。
+- 普通业务成功响应已经解包，调用方直接使用 `list`、`total` 等业务字段。
+- API 自身返回结构不同，可以在 `request` 回调或 CRUD 的 `fetchData` 中适配，不要求所有后端都返回相同字段名。
+- 编辑回填使用 `getFormData`；不以缺字段的列表行代替完整表单。
+- 更新目标取已打开的用户 ID；请求体中的 `id` 不决定目标。
+- 导出复用当前下载工具，保留响应头和二进制错误处理。
 
-## Composables 列表页
+## 分页列表
 
-`usePageTable` 只负责分页请求、查询参数和加载状态；`useTableSelection` 只负责选中 ID。弹窗、表单和业务副作用留在页面或领域 Composable 中。
+以下为页面脚本片段，完整页面复用当前的用户或角色管理实现：
 
 ```typescript
 const queryFormRef = ref<FormInstance>();
@@ -126,59 +77,36 @@ const {
   fetchData,
   handleQuery,
   handleResetQuery,
-} = usePageTable<RoleItem, RoleQueryParams>({
+} = usePageTable<UserItem, UserQuery>({
   initialParams: { pageNum: 1, pageSize: 10, keywords: "" },
-  request: RoleAPI.getPage,
+  request: UserAPI.getPage,
   onBeforeReset: () => queryFormRef.value?.resetFields(),
 });
 
 const { selectedIds, hasSelection, handleSelectionChange } =
-  useTableSelection<RoleItem>();
-
-onMounted(handleQuery);
+  useTableSelection<UserItem>();
 ```
 
-行为约定：
+- `handleQuery()` 回到第一页；`fetchData()` 保留当前页；`handleResetQuery()` 恢复初值并请求。
+- `usePageTable` 持有列表 loading，并隔离过期列表响应；页面不能借用它表示保存、删除或详情加载。
+- 事件入口处理 Promise 失败；搜索失败不能继续执行写入，取消确认不能显示删除成功。
+- `selectedIds` 为 `(string | number)[]`；按实际 API 序列化，不能强转绕过检查。
 
-- `handleQuery()` 回到第一页后请求；搜索按钮和回车查询使用它。
-- `fetchData()` 保留当前页；分页、刷新和保存后保持页码时使用它。
-- `handleResetQuery()` 恢复初始参数并请求；表单字段需要同步重置时传入 `onBeforeReset`。
-- `selectedIds` 的元素类型为 `string | number`，提交前按 API 契约转换。
-- 弹窗打开前重置表单和校验状态；编辑数据异步返回后再显示或填充表单。
-- `loading` 必须在 `finally` 中恢复。取消确认框不应显示成功消息或继续删除。
+## 表单与布局
 
-完整 SFC 遵循项目块顺序：
+打开弹窗时重置旧数据和校验状态；详情加载、提交各用独立状态。切换编辑目标、关闭和卸载使旧详情请求失效。加载失败时阻止保存，提交锁覆盖异步校验与完整请求。
 
 ```vue
 <template>
   <div class="page-container">
-    <el-card class="page-search" shadow="never">...</el-card>
-    <el-card class="page-content" shadow="never">...</el-card>
+    <el-card class="page-search" shadow="never">搜索区域</el-card>
+    <el-card class="page-content" shadow="never">列表区域</el-card>
   </div>
 </template>
 
-<script setup lang="ts">
-// 导入、状态和业务逻辑
-</script>
-
-<style scoped lang="scss">
-/* 仅放页面专用的语义样式 */
-</style>
+<script setup lang="ts"></script>
 ```
 
-## 简单页面
+布局示意不包含业务代码。沿用全局页面样式；无样式时省略空 `style` 块，不重复添加已有的高度、flex 和间距。
 
-没有分页表格时直接组合 API、状态和组件：
-
-- 为异步状态提供加载、空数据和失败反馈。
-- 并行且相互独立的请求使用 `Promise.all`；存在依赖时保持顺序。
-- 页面复杂后按业务区块或可复用逻辑拆分，不按固定行数拆分。
-- 优先复用 `page-container` 和现有布局类；仅为页面专用视觉新增局部样式。
-
-## 完成检查
-
-- API 类型与实际响应一致，调用端没有重复剥壳。
-- 搜索、分页、重置、保存和删除后的刷新行为符合产品预期。
-- 表单初始化、回显、关闭和校验不会残留上次数据。
-- 权限、路由、缓存和语言包已按任务需要同步。
-- SFC 顺序、TypeScript 和修改文件的 lint 通过。
+完整配置驱动页面见 CRUD 参考。仅在复用或职责边界明确时拆私有组件与配置，不按行数拆文件。

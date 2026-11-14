@@ -1,23 +1,13 @@
 ---
 name: gin
-description: Gin backend development standards. Use this skill when developing Go/Gin projects, implementing REST APIs, using GORM, JWT authentication, or permission control.
+description: 用于 Go/Gin 后端的开发、审查与重构，涵盖 REST API、GORM 数据访问、JWT 认证与权限控制。适用于新增接口、调整 Handler 或 Service 时；技术选型以仓库现状为准。
 ---
 
 # Gin 后端开发规范
 
-> 本规范以 youlai-gin 当前代码为准（模块名 `youlai-gin`），并融合 Uber Go Style Guide、Go CodeReviewComments 社区惯例。
+> 以当前仓库代码为准，并参考 Uber Go Style Guide 与 Go CodeReviewComments 社区惯例。
 
-## 触发条件
-
-- Develop Gin projects
-- Implement REST APIs
-- Use GORM for data access
-- Implement JWT authentication
-- Implement permission control
-
----
-
-## Part 1: 技术栈
+## 技术栈
 
 | 层 | 选型 | 说明 |
 |----|------|------|
@@ -32,7 +22,7 @@ description: Gin backend development standards. Use this skill when developing G
 
 ---
 
-## Part 2: 目录结构
+## 目录结构
 
 > 基础目录参考 [Standard Go Project Layout](https://github.com/golang-standards/project-layout)；`internal/` 按业务模块划分，模块内含 handler/model/service/router。
 
@@ -43,13 +33,14 @@ description: Gin backend development standards. Use this skill when developing G
 │   ├── auth/                       # 认证模块（账密/短信/扫码/小程序登录）
 │   │   ├── handler/ model/ service/ router.go
 │   ├── system/                     # 系统管理（按实体分子模块）
-│   │   ├── user/ role/ menu/ dept/ dict/ config/ notice/ log/
+│   │   ├── user/ role/ menu/ dept/ dict/ config/ notice/ log/ form/
 │   │   │   └── handler/ model/ repository/ service/
 │   │   └── router.go               # 模块装配（构造注入或函数注册）
 │   ├── codegen/                    # 代码生成器
 │   ├── file/                       # 文件模块
-│   ├── message/                    # 消息模块（SSE 推送）
+│   ├── message/                    # 消息模块（WebSocket 推送）
 │   ├── common/                     # 公共基础设施（禁止依赖业务模块）
+│   │   ├── ai/                     # AI 辅助
 │   │   ├── auth/                   # JWT / Redis TokenManager + 认证/权限中间件
 │   │   ├── config/                 # 配置加载（viper）
 │   │   ├── context/                # gin 上下文取用户信息、操作人注入
@@ -72,7 +63,6 @@ description: Gin backend development standards. Use this skill when developing G
 │   └── types/                      # BigInt/FlexInt/LocalTime 序列化类型
 ├── configs/                        # dev/prod/test.yaml
 ├── docs/                           # 项目文档与图片（非 Swagger 产物）
-├── docker/docker-compose.yml
 ├── sql/mysql/                      # 建库脚本
 └── go.mod / go.sum
 ```
@@ -98,9 +88,9 @@ user/role/config/notice/log 等包级函数风格为历史遗留，新代码不�
 
 ---
 
-## Part 3: 命名规范
+## 命名规范
 
-### 3.1 文件命名
+### 文件命名
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -110,7 +100,7 @@ user/role/config/notice/log 等包级函数风格为历史遗留，新代码不�
 | Entity | `entity.go` 在 model/ 下 | `model/entity.go` |
 | 表单/查询/视图 | `form.go` / `query.go` / `vo.go` | 同上 |
 
-### 3.2 命名原则
+### 命名原则
 
 - **简洁不冗余**：包名已提供上下文，类型名不重复包名
 - 导出大写 `GetByID`，非导出小写 `parseToken`
@@ -128,7 +118,7 @@ package user
 type Service struct{}
 ```
 
-### 3.3 方法命名（新代码必须遵循）
+### 方法命名（新代码必须遵循）
 
 | 动作 | 前缀 | 示例 |
 |------|------|------|
@@ -144,7 +134,7 @@ type Service struct{}
 - 方法名**不带实体名**：接收者已是 `dept.Repository`，写 `List` 而非 `GetDeptList`
 - 历史遗留的 `Save*`（create-or-update 合一）、`GetXxxList` 不再模仿
 
-### 3.4 变量命名
+### 变量命名
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -153,7 +143,7 @@ type Service struct{}
 | 私有变量 | 小写开头 | `internalState` |
 | 布尔值 | Is/Has/Can 前缀 | `isDeleted`, `hasPermission` |
 
-### 3.5 import 排序（`goimports -local youlai-gin` 强制执行）
+### import 排序（`goimports -local <module>` 强制执行）
 
 ```go
 import (
@@ -166,16 +156,16 @@ import (
     "gorm.io/gorm"
 
     // 3. 本项目内部
-    "youlai-gin/internal/common/response"
-    "youlai-gin/pkg/errs"
+    "example.com/app/internal/common/response"
+    "example.com/app/pkg/errs"
 )
 ```
 
 ---
 
-## Part 4: RESTful API 规范
+## RESTful API 规范
 
-### 4.1 标准 CRUD 路径（以用户为例）
+### 标准 CRUD 路径（以用户为例）
 
 | 操作 | 方法 | 路径 |
 |------|------|------|
@@ -188,7 +178,7 @@ import (
 | 下拉选项 | `GET` | `/api/v1/users/options` |
 | 导入/导出 | `POST/GET` | `/api/v1/users/import` / `/api/v1/users/export` |
 
-### 4.2 Handler 模板
+### Handler 模板
 
 ```go
 // Page 用户分页列表
@@ -216,9 +206,9 @@ func (h *Handler) Page(c *gin.Context) {
 
 ---
 
-## Part 5: 响应格式与异常处理
+## 响应格式与异常处理
 
-### 5.1 统一响应（`internal/common/response.go`，包名 `common`）
+### 统一响应（`internal/common/response.go`，包名 `common`）
 
 ```go
 type Result struct {
@@ -235,7 +225,7 @@ type Result struct {
 | `OkMsg(c, msg)` | 成功 + 仅提示 |
 | `FromAppError(c, ae)` | 按 `AppError` 输出（真实 HTTP 状态码），错误中间件专用 |
 
-### 5.2 错误流：`c.Error` + 全局中间件
+### 错误流：`c.Error` + 全局中间件
 
 ```go
 // pkg/errs
@@ -255,7 +245,7 @@ type AppError struct {
 
 ---
 
-## Part 6: 实体规范
+## 实体规范
 
 ```go
 // pkg/model.BaseEntity：公共审计字段 + 手动软删除
@@ -284,7 +274,7 @@ func (User) TableName() string { return "sys_user" }
 
 ---
 
-## Part 7: Service 规范
+## Service 规范
 
 ```go
 // Repository 接口定义在消费方（service 包），便于替换与测试
@@ -318,9 +308,9 @@ func (s *Service) Create(ctx context.Context, form *model.UserForm) error {
 
 ---
 
-## Part 8: 认证规范
+## 认证规范
 
-### 8.1 TokenManager 与中间件
+### TokenManager 与中间件
 
 ```go
 // internal/common/auth：TokenManager 接口（JWT/Redis 双实现），由 config.Security 决定
@@ -329,21 +319,21 @@ authorized.Use(pkgAuth.Middleware(tokenManager))     // 验签 + 写入用户上
 r.GET("...", auth.RequirePermission("sys:user:list"), handler) // 权限点
 ```
 
-### 8.2 权限标识格式
+### 权限标识格式
 
 ```
 模块:实体:操作
 sys:user:create / sys:user:update / sys:user:delete / sys:role:list
 ```
 
-### 8.3 取当前用户
+### 取当前用户
 
 - `appContext.GetCurrentUserID(c)` / `GetCurrentUser(c)`：返回 `(v, error)`，错误即 `errs.Unauthorized`，直接 `c.Error`
 - 需要写操作人：`appContext.OperatorCtx(c)` 转 `context.Context` 传给 service
 
 ---
 
-## Part 9: 注释规范
+## 注释规范
 
 - **导出符号必须有 godoc 注释**（中文可，信号字保留英文）
 - Swagger 注解：`@Summary` / `@Tags` / `@Param` / `@Success` / `@Router`；Tags 用 `01.认证接口` 这类带序号分组
@@ -365,7 +355,7 @@ func (h *Handler) Page(c *gin.Context) { ... }
 
 ---
 
-## Part 10: 代码质量检查清单
+## 代码质量检查清单
 
 - [ ] 遵循 RESTful 路径规范（Part 4.1）
 - [ ] 错误走 `c.Error` + ErrorHandler，禁止 handler 直接 `response.Fail`
@@ -374,7 +364,7 @@ func (h *Handler) Page(c *gin.Context) { ... }
 - [ ] 文件上传校验大小和类型
 - [ ] 实体内嵌 `pkg/model.BaseEntity`，软删用 `is_deleted`
 - [ ] 新 API 有 Swaggo 注解，`swag init -o api` 重新生成
-- [ ] `goimports -w -local youlai-gin` + `go vet` 通过，CI 加 `golangci-lint`
+- [ ] `goimports -w -local example.com/app` + `go vet` 通过，CI 加 `golangci-lint`
 - [ ] import 三组有序（标准库 → 第三方 → 项目内）
 - [ ] 导出符号有 godoc 注释
 - [ ] 错误判断用 `errors.Is/As`，不裸类型断言

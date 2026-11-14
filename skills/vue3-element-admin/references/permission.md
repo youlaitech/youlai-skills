@@ -17,7 +17,7 @@
 
 不要写 `v-hasPerm="*:*:*"`；这不是合法的 Vue 表达式。
 
-指令复用 `@/utils/auth` 的 `hasPerm()`：
+指令复用 `@/utils/permission` 的 `hasPerm()`：
 
 - 用户角色包含 `ROOT` 时直接放行。
 - 所需权限包含 `*:*:*` 时直接放行。
@@ -27,7 +27,7 @@
 脚本逻辑直接调用相同实现：
 
 ```typescript
-import { hasPerm } from "@/utils/auth";
+import { hasPerm } from "@/utils/permission";
 
 const canEdit = hasPerm("sys:user:update");
 ```
@@ -48,13 +48,18 @@ const canEdit = hasPerm("sys:user:update");
 
 ## 配置驱动 CRUD
 
-设置 `permPrefix: "sys:user"` 后，`CrudTable` 会把内置按钮操作拼接为完整权限：
+设置 `permissionPrefix: "sys:user"` 后，`CrudTable` 会把内置操作拼接为完整权限：
 
-| 按钮               | 操作                           | 结果                 |
-| ------------------ | ------------------------------ | -------------------- |
-| 新增 / 编辑 / 删除 | `create` / `update` / `delete` | `sys:user:create` 等 |
-| 导入 / 导出        | `import` / `export`            | `sys:user:import` 等 |
-| 搜索               | `list`                         | `sys:user:list`      |
-| 刷新 / 筛选        | `*:*:*`                        | 不限制               |
+| 按钮               | 操作                           | 结果                     |
+| ------------------ | ------------------------------ | ------------------------ |
+| 新增 / 编辑 / 删除 | `create` / `update` / `delete` | `sys:user:create` 等     |
+| 查看               | `update`                       | 当前复用编辑回填接口权限 |
+| 导入 / 导出        | `import` / `export`            | `sys:user:import` 等     |
+| 搜索               | `list`                         | `sys:user:list`          |
+| 刷新 / 列设置      | `*:*:*`                        | 不限制                   |
 
-自定义按钮的 `perm` 可以填写操作名或完整权限。没有 `permPrefix` 时，操作名不会自动产生权限限制；实现前检查 `CrudTable.vue` 的当前拼接逻辑。
+自定义动作的 `permission` 可填写相对后缀或完整权限。完整权限直接使用，允许跨模块；相对后缀配合 `permissionPrefix` 拼接。权限数组使用任一满足语义。需要校验时应明确配置，不依赖缺少前缀时的相对字符串。
+
+内置查看默认复用 `update`，不是自动生成 `read`。只读账号需要独立权限时，可显式覆盖 `view` 的 `permission`，并同步详情接口授权。跨模块按钮同样要有匹配的后端接口权限，前端配置不能改变服务端授权规则。
+
+`visible` 控制显示，`disabled` 控制暂不可用；两者不能代替接口授权。自定义按钮插槽应绑定组件解析的 disabled/loading，并调用 action.run()，以复用执行前检查和异步占用。

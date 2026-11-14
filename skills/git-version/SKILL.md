@@ -1,24 +1,13 @@
 ---
 name: git-version
-description: Git version control automation standards. Use this skill when generating commit messages, managing version numbers, creating tags, or generating changelogs and release notes.
+description: 用于生成规范化提交信息、管理语义化版本、创建 Git 标签以及生成变更日志与发布说明。适用于提交、打标签或发布流程；提交格式与版本规则以仓库约定为准。
 ---
 
 # Git 版本管理自动化规范
 
-## 触发条件
+## Commit Message 规范
 
-- Generate conventional commit messages
-- Manage semantic versioning
-- Create Git tags
-- Generate changelogs
-- Generate release notes
-- Automate version release workflows
-
----
-
-## Part 1: Commit Message 规范
-
-### 1.1 格式
+### 格式
 
 ```
 <type>(<scope>): <subject>
@@ -28,7 +17,7 @@ description: Git version control automation standards. Use this skill when gener
 <footer>
 ```
 
-### 1.2 Type 类型
+### Type 类型
 
 | Type | 说明 | 示例 |
 |------|------|------|
@@ -44,7 +33,7 @@ description: Git version control automation standards. Use this skill when gener
 | `build` | 构建系统相关 | `build: 升级 webpack 配置` |
 | `revert` | 回滚提交 | `revert: 回滚用户登录功能` |
 
-### 1.3 Scope 范围
+### Scope 范围
 
 | Scope | 说明 |
 |-------|------|
@@ -53,7 +42,7 @@ description: Git version control automation standards. Use this skill when gener
 | `log` / `file` / `api` | 日志/文件/接口 |
 | `db` / `config` / `deps` | 数据库/配置/依赖 |
 
-### 1.4 自动生成流程
+### 自动生成流程
 
 1. 分析变更：`git diff --cached --stat && git diff --cached --name-status`
 2. 识别类型：新增文件 → `feat`，修改配置 → `chore`，删除文件 → `refactor`
@@ -69,9 +58,9 @@ feat(user): 添加用户头像上传功能
 
 ---
 
-## Part 2: 语义化版本规范
+## 语义化版本规范
 
-### 2.1 版本格式
+### 版本格式
 
 ```
 MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]
@@ -84,7 +73,7 @@ MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]
 | PATCH | 修订号 | 向后兼容的问题修复 |
 | PRERELEASE | 预发布标识 | `alpha`, `beta`, `rc` |
 
-### 2.2 版本递增规则
+### 版本递增规则
 
 | Commit Type | 版本递增 |
 |-------------|----------|
@@ -93,7 +82,7 @@ MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]
 | `feat!` 或 `BREAKING CHANGE` | MAJOR +1, MINOR = 0, PATCH = 0 |
 | `docs` / `style` / `refactor` / `test` / `chore` | 不递增 |
 
-### 2.3 预发布版本
+### 预发布版本
 
 | 阶段 | 版本示例 | 说明 |
 |------|----------|------|
@@ -102,7 +91,7 @@ MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]
 | Release Candidate | `1.0.0-rc.1` | 候选发布 |
 | Release | `1.0.0` | 正式发布 |
 
-### 2.4 版本文件同步
+### 版本文件同步
 
 | 项目类型 | 版本文件 | 更新方式 |
 |----------|----------|----------|
@@ -113,16 +102,16 @@ MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]
 
 ---
 
-## Part 3: Git Tag 规范
+## Git Tag 规范
 
-### 3.1 命名格式
+### 命名格式
 
 | 类型 | 格式 | 示例 |
 |------|------|------|
 | 正式版本 | `v{VERSION}` | `v1.0.0` |
 | 预发布版本 | `v{VERSION}-{PRERELEASE}.{N}` | `v1.0.0-beta.1` |
 
-### 3.2 创建带注释 Tag
+### 创建带注释 Tag
 
 ```bash
 git tag -a v1.0.0 -m "Release v1.0.0
@@ -135,7 +124,7 @@ Fixes:
 - 修复 Token 过期问题"
 ```
 
-### 3.3 常用命令
+### 常用命令
 
 ```bash
 git tag -l                              # 列出所有 Tag
@@ -149,9 +138,9 @@ git push origin --tags                  # 推送所有 Tag
 
 ---
 
-## Part 4: Changelog 规范
+## Changelog 规范
 
-### 4.1 格式模板
+### 格式模板
 
 基于 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)：
 
@@ -173,7 +162,7 @@ git push origin --tags                  # 推送所有 Tag
 - 升级 JWT 库修复安全漏洞
 ```
 
-### 4.2 变更分类
+### 变更分类
 
 | 分类 | 说明 |
 |------|------|
@@ -184,7 +173,7 @@ git push origin --tags                  # 推送所有 Tag
 | Fixed | Bug 修复 |
 | Security | 安全相关 |
 
-### 4.3 自动生成
+### 自动生成
 
 ```bash
 git log v0.9.0..v1.0.0 --pretty=format:"%s" | grep "^feat" | sed 's/feat/### Added/'
@@ -193,7 +182,7 @@ git log v0.9.0..v1.0.0 --pretty=format:"%s" | grep "^fix" | sed 's/fix/### Fixed
 
 ---
 
-## Part 5: Release Notes 规范
+## Release Notes 规范
 
 ```markdown
 # Release v1.0.0
@@ -213,14 +202,14 @@ git log v0.9.0..v1.0.0 --pretty=format:"%s" | grep "^fix" | sed 's/fix/### Fixed
 - 升级 Spring Boot 至 3.2.0
 
 ## 完整变更日志
-查看 [CHANGELOG.md](./CHANGELOG.md) 获取完整变更记录。
+完整变更记录见 CHANGELOG.md。
 ```
 
 ---
 
-## Part 6: 自动化工作流
+## 自动化工作流
 
-### 6.1 标准发布流程
+### 标准发布流程
 
 ```
 1. git status                  — 检查工作区状态
@@ -236,7 +225,7 @@ git log v0.9.0..v1.0.0 --pretty=format:"%s" | grep "^fix" | sed 's/fix/### Fixed
 
 > ⚠️ 注意顺序：先提交代码 → 创建 Tag → 更新版本文件 → 提交版本更新 → 推送
 
-### 6.2 版本发布检查清单
+### 版本发布检查清单
 
 - [ ] 所有测试通过
 - [ ] 代码已 Review
@@ -246,7 +235,7 @@ git log v0.9.0..v1.0.0 --pretty=format:"%s" | grep "^fix" | sed 's/fix/### Fixed
 
 ---
 
-## Part 7: Windows PowerShell 兼容性
+## Windows PowerShell 兼容性
 
 | Bash | PowerShell | 说明 |
 |------|-----------|------|
@@ -267,7 +256,7 @@ git tag -l "v*" --sort=-v:refname | Select-Object -First 5
 
 ---
 
-## Part 8: 常见问题
+## 常见问题
 
 ### 推送被拒绝
 
@@ -296,7 +285,7 @@ git push origin v1.0.0
 
 ---
 
-## Part 9: 常见反模式
+## 常见反模式
 
 | 反模式 | 正确做法 |
 |--------|----------|

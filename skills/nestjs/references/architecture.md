@@ -4,7 +4,7 @@
 
 检查根模块和目标模块的 `imports`、`providers`、`controllers`、`exports`，再判断依赖是否合理。不要只凭目录名推断领域边界，也不要仅为符合模板移动文件。
 
-对于有来项目，下面的 feature-first 结构可以保留：
+对于既有项目，下面的 feature-first 结构可以保留：
 
 ```text
 src/

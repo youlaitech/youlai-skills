@@ -1,103 +1,69 @@
 # youlai-skills
 
-全栈开发 AI Agent Skills，包含 Vue3 管理后台、UniApp 移动端、8 大后端框架（Spring Boot、NestJS、Gin、Django、FastAPI、ThinkPHP、ASP.NET Core、Rust Axum）及 MySQL 数据库设计与 Git 版本管理规范。
+面向通用项目的 Agent Skills，覆盖 Web、移动端、后端、数据库和文档。每个 Skill 独立安装，按任务加载所需规则与示例。
 
-## Skills 列表
-
-### 前端开发
-
-| Skill                                                                                 | 描述                            | 技术栈                           |
-| ------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------- |
-| [`vue3-element-admin`](https://skills.sh/youlaitech/youlai-skills/vue3-element-admin) | vue3-element-admin 项目开发规范 | Vue3 + Element Plus + TypeScript |
-| [`uniapp`](https://skills.sh/youlaitech/youlai-skills/uniapp)                         | UniApp 移动端开发规范           | UniApp + Vue3 + wot-design-uni   |
-
-### 后端开发
-
-| Skill | 描述 | 技术栈 |
-| --- | --- | --- |
-| [`spring-boot`](https://skills.sh/youlaitech/youlai-skills/spring-boot) | Java 后端开发规范 | Spring Boot + MyBatis-Plus |
-| [`nestjs`](https://skills.sh/youlaitech/youlai-skills/nestjs) | Node.js 后端开发规范 | NestJS + TypeORM |
-| [`gin`](https://skills.sh/youlaitech/youlai-skills/gin) | Go 后端开发规范 | Gin + GORM |
-| [`django`](https://skills.sh/youlaitech/youlai-skills/django) | Python 后端开发规范 | Django REST Framework |
-| [`fastapi`](https://skills.sh/youlaitech/youlai-skills/fastapi) | Python 异步后端开发规范 | FastAPI + SQLAlchemy async |
-| [`thinkphp`](https://skills.sh/youlaitech/youlai-skills/thinkphp) | PHP 后端开发规范 | ThinkPHP 8 |
-| [`aspnet`](https://skills.sh/youlaitech/youlai-skills/aspnet) | .NET 后端开发规范 | ASP.NET Core 8 |
-| [`rust`](https://skills.sh/youlaitech/youlai-skills/rust) | Rust 异步后端开发规范 | Axum + SeaORM + PostgreSQL |
-
-### 数据库
-
-| Skill | 描述 | 技术栈 |
-| --- | --- | --- |
-| [`mysql-design`](https://skills.sh/youlaitech/youlai-skills/mysql-design) | MySQL 数据库设计规范 | MySQL 8 |
-
-### 开发工具
-
-| Skill | 描述 | 适用场景 |
-| --- | --- | --- |
-| [`git-version`](https://skills.sh/youlaitech/youlai-skills/git-version) | Git 版本管理自动化规范 | Commit/Tag/Changelog/Release Notes |
-
-## 安装
+## 安装与使用
 
 ```bash
+# 选择需要的 Skill 和编码助手
 npx skills add youlaitech/youlai-skills
+
+# 仅安装前后端与移动端规范
+npx skills add youlaitech/youlai-skills --skill vue3-element-admin spring-boot uniapp
 ```
 
-## 使用方式
+安装方式和支持的助手以 [Skills CLI](https://github.com/vercel-labs/skills) 为准。Skill 是否自动加载由助手决定；支持显式调用的助手也可以使用 `$vue3-element-admin` 等名称。仅修改本仓库不会自动更新已经安装的副本。
 
-Skills 根据项目类型自动触发：
+## 项目开发
 
-| 项目类型           | 触发 Skill           |
-| ------------------ | -------------------- |
-| vue3-element-admin | `vue3-element-admin` |
-| UniApp 移动端      | `uniapp`             |
-| Java Spring Boot   | `spring-boot`        |
-| Node.js NestJS     | `nestjs`             |
-| Go Gin             | `gin`                |
-| Python Django      | `django`             |
-| Python FastAPI     | `fastapi`            |
-| PHP ThinkPHP       | `thinkphp`           |
-| .NET ASP.NET Core  | `aspnet`             |
-| Rust Axum          | `rust`               |
-| 数据库设计         | `mysql-design`       |
-| Git 版本管理       | `git-version`        |
+| Skill                                                    | 适用范围                                                          |
+| -------------------------------------------------------- | ----------------------------------------------------------------- |
+| [vue3-element-admin](skills/vue3-element-admin/SKILL.md) | Vue 3、Element Plus 管理后台；API、CRUD、路由权限、状态与实时连接 |
+| [uniapp](skills/uniapp/SKILL.md)                         | Vue 3、TypeScript 移动端；Wot UI、页面分包与 H5 / 小程序差异      |
+| [spring-boot](skills/spring-boot/SKILL.md)               | Spring Boot 项目；模型分层、持久层、安全与会话 |
 
-## 每个 Skill 包含
+三端统一使用 `UserQuery` 等查询类型名。后端保留 Form、Query、DTO、VO 的职责分类；前端按用途使用 Form、Item、Detail。方法、类和类型文档展开多行，简短字段说明可单行；注释解释职责与约束，不复述代码。这些是项目约定，并非社区唯一命名或排版。
 
-- **技术栈版本** - 推荐的技术栈及版本
-- **目录结构** - 标准的项目目录结构
-- **命名规范** - 文件、类、方法、变量命名规则
-- **RESTful API 规范** - 标准 CRUD 路径设计
-- **响应格式** - 统一的 Result/PageResult 响应
-- **实体/模型规范** - 基础实体、字段定义
-- **认证规范** - JWT/Redis Token 认证
-- **代码质量检查清单** - 开发完成检查项
+## 其他后端
 
-## 发布到 skills.sh
+| Skill                                | 适用范围                              |
+| ------------------------------------ | ------------------------------------- |
+| [nestjs](skills/nestjs/SKILL.md)     | NestJS 模块、接口、验证、持久化与认证 |
+| [gin](skills/gin/SKILL.md)           | Go、Gin、GORM                         |
+| [django](skills/django/SKILL.md)     | Django REST Framework                 |
+| [fastapi](skills/fastapi/SKILL.md)   | FastAPI、SQLAlchemy async             |
+| [thinkphp](skills/thinkphp/SKILL.md) | ThinkPHP                              |
+| [laravel](skills/laravel/SKILL.md)   | Laravel、Eloquent                     |
+| [aspnet](skills/aspnet/SKILL.md)     | ASP.NET Core、Entity Framework Core   |
+| [rust](skills/rust/SKILL.md)         | Axum、SeaORM、PostgreSQL              |
 
-1. 创建 GitHub 仓库 `youlaitech/youlai-skills`
-2. 推送代码到 main 分支
-3. 访问 `https://skills.sh/youlaitech/youlai-skills` 即可被索引
+框架版本和可用 API 以目标项目的依赖清单、锁文件及源码为准，不依据 Skill 推断已升级。
 
-## 本地开发
+## 数据库、文档与工具
 
-```bash
-# 克隆仓库
-git clone https://github.com/youlaitech/youlai-skills.git
+| Skill                                        | 适用范围                                   |
+| -------------------------------------------- | ------------------------------------------ |
+| [mysql-design](skills/mysql-design/SKILL.md) | MySQL 表、字段、索引与数据库命名           |
+| [doc-standard](skills/doc-standard/SKILL.md) | 项目使用指南、组件参考、代码示例和部署文档 |
+| [blog-writing](skills/blog-writing/SKILL.md) | 中文技术博客的组织、讲解和精简             |
+| [git-version](skills/git-version/SKILL.md)   | 提交信息、版本号、标签和变更记录           |
 
-# 目录结构
-youlai-skills/
-├── README.md
-└── skills/
-    ├── vue3-element-admin/SKILL.md
-    ├── uniapp/SKILL.md
-    ├── spring-boot/SKILL.md
-    ├── nestjs/SKILL.md
-    ├── gin/SKILL.md
-    ├── django/SKILL.md
-    ├── fastapi/SKILL.md
-    ├── thinkphp/SKILL.md
-    ├── aspnet/SKILL.md
-    ├── rust/SKILL.md
-    ├── mysql-design/SKILL.md
-    └── git-version/SKILL.md
+## 维护 Skill
+
+沿用 [Agent Skills 格式](https://agentskills.io/specification) 与[编写建议](https://agentskills.io/skill-creation/best-practices)：
+
+```text
+skills/<skill-name>/
+├── SKILL.md       必需：核心规则与任务入口
+├── references/    按需读取的规则和示例
+├── scripts/       有重复执行价值的辅助脚本
+└── assets/        用于产出文件的模板和素材
 ```
+
+按需创建目录，不建空骨架；UI 元数据可按宿主助手需要放在 `agents/`，不作为通用格式的必需项。
+
+- `SKILL.md` 的 frontmatter 包含 `name` 与 `description`；名称与目录一致，描述用第三人称说清「做什么、何时用」，不罗列所有关键词。正文控制在 500 行内，超出部分拆到引用文件。
+- 入口保留每次都需要的规则，详细示例放在引用文件，并说明何时读取。引用使用相对路径，不依赖维护者电脑的绝对路径。
+- 一条规则只维护一处，区分官方机制、社区惯例和项目选择。不复制整本手册，不用“最佳实践”替代具体约束。
+- 版本和契约从项目核对；改名同步源码、生成模板、演示和使用文档。保留有用的边界，删除失效示例与重复说明。
+- 更新后验证 frontmatter、引用与格式；复杂流程用真实任务验用，检查是否会生成不存在的 API 或错误架构。格式通过不代表内容已经可靠。

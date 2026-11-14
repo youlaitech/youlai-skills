@@ -1,28 +1,19 @@
 ---
 name: mysql-design
-description: MySQL database design standards. Use this skill when designing table structures, field types, indexes, or naming conventions for MySQL databases.
+description: 用于 MySQL 表结构的设计、审查与优化，涵盖命名、字段类型、通用字段、索引、SQL 编写与字符集。适用于建表、改表或评审数据库设计时；命名与字段约定以项目既有表结构为准。
 ---
 
 # MySQL 数据库设计规范
 
-## 触发条件
-
-- Design database table structures
-- Define field types and lengths
-- Create indexes
-- Name tables and fields
-
----
-
-## Part 1: 命名规范
+## 命名规范
 
 ### 库名命名
 
 | 规则 | 说明 |
 |------|------|
-| 小写字母 | `youlai_admin` |
+| 小写字母 | `app_admin` |
 | 下划线分隔 | 不用驼峰 |
-| 业务前缀 | `youlai_` |
+| 业务前缀 | `app_` |
 
 ### 表名命名
 
@@ -60,7 +51,7 @@ description: MySQL database design standards. Use this skill when designing tabl
 
 ---
 
-## Part 2: 字段类型规范
+## 字段类型规范
 
 ### 主键
 
@@ -114,7 +105,7 @@ description: MySQL database design standards. Use this skill when designing tabl
 
 ---
 
-## Part 3: 通用字段
+## 通用字段
 
 ### 每张表必备字段
 
@@ -138,7 +129,7 @@ PRIMARY KEY (`id`)
 
 ---
 
-## Part 4: 索引规范
+## 索引规范
 
 ### 索引原则
 
@@ -190,7 +181,7 @@ INDEX `idx_user_time` (`user_id`, `create_time`)
 
 ---
 
-## Part 5: 表设计规范
+## 表设计规范
 
 ### 用户表示例
 
@@ -235,7 +226,7 @@ CREATE TABLE `sys_user_role` (
 
 ---
 
-## Part 6: 字段默认值
+## 字段默认值
 
 | 字段类型 | 默认值 | 说明 |
 |---------|--------|------|
@@ -256,7 +247,7 @@ CREATE TABLE `sys_user_role` (
 
 ---
 
-## Part 7: 字符集与引擎
+## 字符集与引擎
 
 ### 字符集
 
@@ -283,7 +274,7 @@ ENGINE=InnoDB
 
 ---
 
-## Part 8: SQL 编写规范
+## SQL 编写规范
 
 ### SELECT
 
@@ -326,7 +317,7 @@ DELETE FROM sys_user_role WHERE user_id = 1;
 
 ---
 
-## Part 9: 性能优化
+## 性能优化
 
 ### 查询优化
 
@@ -349,7 +340,7 @@ DELETE FROM sys_user_role WHERE user_id = 1;
 
 ---
 
-## Part 10: 设计检查清单
+## 设计检查清单
 
 - [ ] 表名使用小写 + 下划线
 - [ ] 字段名使用小写 + 下划线

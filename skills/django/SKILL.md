@@ -1,21 +1,11 @@
 ---
 name: django
-description: Django REST Framework backend development standards. Use this skill when developing Django projects, implementing REST APIs with DRF ViewSets, Serializers, or JWT authentication.
+description: 用于 Django REST Framework 后端的开发、审查与重构，涵盖 ViewSet、Serializer、JWT 认证与统一响应。适用于新增接口、调整模型或序列化层实现时；技术选型以仓库现状为准。
 ---
 
 # Django REST Framework 后端开发规范
 
-## 触发条件
-
-- Develop Django projects
-- Implement REST APIs
-- Use DRF ViewSets and Serializers
-- Implement JWT authentication
-- Implement permission control
-
----
-
-## Part 1: 技术栈
+## 技术栈
 
 | 层 | 选型 | 说明 |
 |----|------|------|
@@ -29,7 +19,7 @@ description: Django REST Framework backend development standards. Use this skill
 
 ---
 
-## Part 2: 目录结构
+## 目录结构
 
 ```
 project/
@@ -43,6 +33,8 @@ project/
 │   │   ├── configs/                # 系统配置
 │   │   ├── notices/                # 通知公告
 │   │   ├── logs/                   # 日志管理
+│   │   ├── form/                   # 动态表单
+│   │   ├── plugins/                # 插件
 │   │   └── utils/                  # decorators, exception_handler, rate_limit
 │   ├── auth/                       # 认证模块
 │   │   ├── views.py, serializers.py, urls.py
@@ -62,7 +54,7 @@ project/
 │   ├── settings/{base,dev,prod}.py
 │   ├── urls.py                     # 根路由
 │   └── env.py
-├── sql/mysql/youlai_admin_django.sql
+├── sql/mysql/schema.sql
 ├── manage.py
 └── requirements.txt
 ```
@@ -74,9 +66,9 @@ project/
 
 ---
 
-## Part 3: 命名规范
+## 命名规范
 
-### 3.1 文件命名
+### 文件命名
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -87,7 +79,7 @@ project/
 | 路由 | `urls.py` | 同上 |
 | 过滤器 | `filters.py` | 同上 |
 
-### 3.2 类命名
+### 类命名
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -96,7 +88,7 @@ project/
 | ViewSet | 功能 + ViewSet | `UserViewSet` |
 | Filter | 功能 + Filter | `UserFilter` |
 
-### 3.3 方法命名
+### 方法命名
 
 | 动作 | DRF 内置方法 | 自定义 action |
 |------|-------------|---------------|
@@ -108,7 +100,7 @@ project/
 | 批量删除 | — | `batch()` |
 | 下拉选项 | — | `options()` |
 
-### 3.4 变量命名
+### 变量命名
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -119,9 +111,9 @@ project/
 
 ---
 
-## Part 4: RESTful API 规范
+## RESTful API 规范
 
-### 4.1 标准 CRUD 路径
+### 标准 CRUD 路径
 
 | 操作 | 方法 | 路径 |
 |------|------|------|
@@ -133,7 +125,7 @@ project/
 | 批量删除 | `DELETE` | `/api/v1/users/batch/` |
 | 下拉选项 | `GET` | `/api/v1/users/options/` |
 
-### 4.2 ViewSet 模板
+### ViewSet 模板
 
 ```python
 @extend_schema(tags=["用户管理"])
@@ -173,9 +165,9 @@ class UserViewSet(ModelViewSet):
 
 ---
 
-## Part 5: 响应格式与异常处理
+## 响应格式与异常处理
 
-### 5.1 统一响应
+### 统一响应
 
 ```python
 def success_result(data=None, msg="操作成功"):
@@ -188,7 +180,7 @@ def error_result(code=400, msg="操作失败", data=None):
     return Response({"code": code, "msg": msg, "data": data})
 ```
 
-### 5.2 业务异常
+### 业务异常
 
 ```python
 from rest_framework.exceptions import APIException
@@ -203,7 +195,7 @@ class BusinessException(APIException):
         self.code = code
 ```
 
-### 5.3 全局异常处理
+### 全局异常处理
 
 ```python
 class GlobalExceptionHandler:
@@ -217,7 +209,7 @@ class GlobalExceptionHandler:
 
 ---
 
-## Part 6: 模型规范
+## 模型规范
 
 ```python
 class BaseModel(models.Model):
@@ -248,7 +240,7 @@ class SysUser(BaseModel):
 
 ---
 
-## Part 7: Serializer 规范
+## Serializer 规范
 
 ```python
 class UserSerializer(serializers.ModelSerializer):
@@ -276,9 +268,9 @@ class UserFormSerializer(serializers.ModelSerializer):
 
 ---
 
-## Part 8: 认证规范
+## 认证规范
 
-### 8.1 JWT 认证
+### JWT 认证
 
 ```python
 class JWTAuthentication(BaseAuthentication):
@@ -296,7 +288,7 @@ class JWTAuthentication(BaseAuthentication):
         return (user, token)
 ```
 
-### 8.2 权限类
+### 权限类
 
 ```python
 class HasPermission(BasePermission):
@@ -309,7 +301,7 @@ class HasPermission(BasePermission):
 
 ---
 
-## Part 9: 注释规范
+## 注释规范
 
 - **docstring 优先**：所有公共类、方法必须有 docstring
 - **中文优先**：专有名词保留英文，解释用中文
@@ -337,7 +329,7 @@ class UserViewSet(ModelViewSet):
 
 ---
 
-## Part 10: 代码质量检查清单
+## 代码质量检查清单
 
 - [ ] 遵循 RESTful API 路径规范
 - [ ] 使用统一响应格式（`success_result` / `page_result`）

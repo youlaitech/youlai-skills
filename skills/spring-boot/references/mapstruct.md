@@ -4,30 +4,46 @@
 
 ## 决策规则
 
-| 场景 | 推荐方式 |
-|------|----------|
-| 单表 Entity ↔ Form/VO，字段大体同名 | MapStruct |
-| 多对象组装、少量字段重命名 | MapStruct + `@Mapping` |
-| 复杂联表、聚合统计、分页读模型 | Mapper 直接投影 VO |
-| 只有两三个明确字段 | 手写构造或 setter 可接受 |
-| 反射复制或 JSON 中转 | 禁止用于常规转换 |
+| 场景                                | 推荐方式                 |
+| ----------------------------------- | ------------------------ |
+| 单表 Entity ↔ Form/VO，字段大体同名 | MapStruct                |
+| 多对象组装、少量字段重命名          | MapStruct + `@Mapping`   |
+| 复杂联表、聚合统计、分页读模型      | Mapper 直接投影 VO       |
+| 只有两三个明确字段                  | 手写构造或 setter 可接受 |
+| 反射复制或 JSON 中转                | 禁止用于常规转换         |
 
 不要为了“所有转换必须经过 Converter”而先查完整 Entity 再二次组装复杂列表；也不要让 Mapper 接收 Controller 的 Form。
 
 ## MapStruct 约定
 
 ```java
+/**
+ * 转换用户的持久化与接口模型。
+ */
 @Mapper(componentModel = "spring")
 public interface UserConverter {
 
+    /**
+     * 转换用户详情。
+     */
     UserVO toVO(User entity);
 
-    User toEntity(UserCreateForm form);
-
-    UserEditVO toEditVO(User entity);
-
+    /**
+     * 创建用户实体，忽略客户端标识。
+     */
     @Mapping(target = "id", ignore = true)
-    void updateEntity(UserUpdateForm form, @MappingTarget User entity);
+    User toEntity(UserForm form);
+
+    /**
+     * 加载可编辑字段。
+     */
+    UserForm toForm(User entity);
+
+    /**
+     * 更新可编辑字段，保留实体标识。
+     */
+    @Mapping(target = "id", ignore = true)
+    void updateEntity(UserForm form, @MappingTarget User entity);
 }
 ```
 
@@ -42,9 +58,12 @@ public interface UserConverter {
 复杂联表可以直接返回只读 VO：
 
 ```java
+/**
+ * 分页查询用户列表。
+ */
 IPage<UserPageVO> selectUserPage(
         Page<?> page,
-        @Param("query") UserPageQuery query
+        @Param("query") UserQuery query
 );
 ```
 
@@ -62,7 +81,7 @@ BeanUtils.copyProperties(source, target);
 
 UserVO vo = objectMapper.convertValue(entity, UserVO.class);
 
-int update(UserUpdateForm form);
+int update(UserForm form);
 ```
 
 前两种方式隐藏类型和字段错误；最后一种让持久化层直接依赖 HTTP 输入契约。

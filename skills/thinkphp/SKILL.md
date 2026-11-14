@@ -1,23 +1,13 @@
 ---
 name: thinkphp
-description: ThinkPHP backend development standards. Use this skill when developing ThinkPHP projects, implementing REST APIs, model data access, or JWT authentication.
+description: 用于 ThinkPHP 后端的开发、审查与重构，涵盖 REST API、模型数据访问、JWT 认证与验证器。适用于新增接口或调整控制器、模型时；技术选型以仓库现状为准。
 ---
 
 # ThinkPHP 后端开发规范
 
 > 参考：[ThinkPHP 8.0 开发规范](https://doc.thinkphp.cn/v8_0/development_specifications.html) | [PSR-4 自动加载](https://www.php-fig.org/psr/psr-4/)
 
-## 触发条件
-
-- Develop ThinkPHP projects
-- Implement REST APIs
-- Use model data access
-- Implement JWT authentication
-- Implement permission control
-
----
-
-## Part 1: 技术栈
+## 技术栈
 
 | 层 | 选型 | 说明 |
 |----|------|------|
@@ -30,13 +20,12 @@ description: ThinkPHP backend development standards. Use this skill when develop
 
 ---
 
-## Part 2: 目录结构
+## 目录结构
 
 > 基础目录以 [ThinkPHP 8 官方目录结构](https://doc.thinkphp.cn/v8_0/directory_structure.html) 为准；`app/` 在此基础上按业务模块（`auth`、`system` 等）划分，模块内含 controller/model/service/validate。
 
 ```
 app/
-├── BaseController.php              # 基础控制器
 ├── ExceptionHandle.php             # 全局异常处理
 ├── common.php, middleware.php       # 公共函数 / 中间件定义
 │
@@ -53,6 +42,7 @@ app/
 │
 ├── codegen/                        # 代码生成器
 ├── file/                           # 文件管理
+├── form/                           # 动态表单
 │
 ├── common/                         # 公共代码
 │   ├── constants/                  # RedisConstants, RedisKey
@@ -69,7 +59,7 @@ app/
 extend/                             # 扩展类库
 ├── jwt/{JwtTokenManager, TokenManager, ...}
 ├── redis/{RedisClient, KeyFormatter}
-├── sse/{SseEmitter, SseService, ...}
+├── realtime/{RealtimeService, RealtimeTicketService, ...}
 └── http/HttpClient.php
 
 config/   route/   public/   sql/
@@ -77,16 +67,16 @@ config/   route/   public/   sql/
 
 **设计原则**：
 - `common/` 是公共组件，被所有模块共享
-- `extend/` 是第三方/框架扩展（JWT/Redis/SSE），不依赖业务
+- `extend/` 是第三方/框架扩展（JWT/Redis/实时推送），不依赖业务
 - `app/{module}/` 按模块组织，每模块含 controller/model/service/validate
 
 ---
 
-## Part 3: 命名规范
+## 命名规范
 
 > 遵循 [ThinkPHP 8.0 开发规范](https://doc.thinkphp.cn/v8_0/development_specifications.html) + [PSR-4](https://www.php-fig.org/psr/psr-4/)。
 
-### 3.1 文件和类
+### 文件和类
 
 | 规则 | 示例 |
 |------|------|
@@ -95,7 +85,7 @@ config/   route/   public/   sql/
 | 类名与文件名一致 | `UserController` → `UserController.php` |
 | 命名空间与目录路径一致 | `app\system\controller` → `app/system/controller/` |
 
-### 3.2 常量和配置
+### 常量和配置
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -103,7 +93,7 @@ config/   route/   public/   sql/
 | 配置参数 | 小写字母和下划线 | `url_route_on` |
 | 环境变量 | 大写字母和下划线 | `APP_DEBUG`, `DB_HOST` |
 
-### 3.3 数据表和字段
+### 数据表和字段
 
 | 规则 | 示例 |
 |------|------|
@@ -111,7 +101,7 @@ config/   route/   public/   sql/
 | 字段使用小写+下划线 | `user_name`, `create_time` |
 | 禁止驼峰和中文命名 | ❌ `userName`, ❌ `用户表` |
 
-### 3.4 函数和变量
+### 函数和变量
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -121,9 +111,9 @@ config/   route/   public/   sql/
 
 ---
 
-## Part 4: RESTful API 规范
+## RESTful API 规范
 
-### 4.1 标准 CRUD 路径
+### 标准 CRUD 路径
 
 | 操作 | 方法 | 路径 |
 |------|------|------|
@@ -135,7 +125,7 @@ config/   route/   public/   sql/
 | 批量删除 | `DELETE` | `/api/v1/users/batch` |
 | 下拉选项 | `GET` | `/api/v1/users/options` |
 
-### 4.2 Controller 模板
+### Controller 模板
 
 ```php
 declare(strict_types=1);
@@ -151,7 +141,9 @@ final class UserController extends BaseController
 {
     protected bool $requireAuth = true;
 
-    /** 用户分页列表 */
+    /**
+     * 用户分页列表
+     */
     public function page()
     {
         $params = $this->request->get();
@@ -165,7 +157,9 @@ final class UserController extends BaseController
         return $this->successPaginate($result->items(), $result->total());
     }
 
-    /** 新增用户 */
+    /**
+     * 新增用户
+     */
     public function create()
     {
         $params = $this->request->post();
@@ -184,9 +178,9 @@ final class UserController extends BaseController
 
 ---
 
-## Part 5: 响应格式与异常处理
+## 响应格式与异常处理
 
-### 5.1 统一响应
+### 统一响应
 
 ```php
 class Result
@@ -208,7 +202,7 @@ class Result
 }
 ```
 
-### 5.2 基础控制器响应方法
+### 基础控制器响应方法
 
 ```php
 abstract class BaseController
@@ -225,7 +219,7 @@ abstract class BaseController
 }
 ```
 
-### 5.3 业务异常
+### 业务异常
 
 ```php
 final class BusinessException extends RuntimeException
@@ -242,7 +236,7 @@ final class BusinessException extends RuntimeException
 }
 ```
 
-### 5.4 全局异常处理
+### 全局异常处理
 
 ```php
 class ExceptionHandle extends Handle
@@ -265,7 +259,7 @@ return ['exception_handle' => \app\ExceptionHandle::class];
 
 ---
 
-## Part 6: 模型规范
+## 模型规范
 
 ```php
 class BaseModel extends Model
@@ -299,7 +293,7 @@ final class User extends BaseModel
 
 ---
 
-## Part 7: 路由规范
+## 路由规范
 
 ```php
 use think\facade\Route;
@@ -326,9 +320,9 @@ Route::group('api/v1', function () {
 
 ---
 
-## Part 8: 认证规范
+## 认证规范
 
-### 8.1 JWT 服务
+### JWT 服务
 
 ```php
 final class JwtService
@@ -337,7 +331,7 @@ final class JwtService
     {
         $payload['exp'] = time() + Config::get('jwt.access_ttl', 7200);
         $payload['iat'] = time();
-        $payload['iss'] = Config::get('jwt.issuer', 'youlai-think');
+        $payload['iss'] = Config::get('jwt.issuer', 'app-think');
         return JWT::encode($payload, Config::get('jwt.secret'), 'HS256');
     }
 
@@ -350,7 +344,7 @@ final class JwtService
 }
 ```
 
-### 8.2 认证中间件
+### 认证中间件
 
 ```php
 final class Auth
@@ -372,7 +366,7 @@ final class Auth
 
 ---
 
-## Part 9: 验证器规范
+## 验证器规范
 
 ```php
 final class UserValidate extends Validate
@@ -394,34 +388,43 @@ final class UserValidate extends Validate
 
 ---
 
-## Part 10: 注释规范
+## 注释规范
 
-- **所有公共方法用 PHPDoc `/** */` 注释**
-- 方法注释含 `@param`/`@return`/`@throws`
-- `declare(strict_types=1)` 在文件首行（PHP 8 强制类型检查）
+- 文档注释一律三行：`/**`、` * 说明`、` */` 各占一行，类、方法、类常量都用
+- 字段与局部变量用 `//` 写在上一行，字段名能说明含义的不写
+- 注释行末不加句号，以短语收尾
+- 一句话写清职责，不写"统一""集中""唯一入口"这类空泛修饰
+- 参数、返回值、异常在原生类型没表达清楚时才补 `@param`、`@return`、`@throws`
+- `@param` 后接两个空格，再接类型和变量名
 
 ```php
 /**
- * 用户管理控制器。
+ * 用户注册、登录与资料维护
  */
 final class UserController extends BaseController
 {
     /**
-     * 创建新用户。
+     * 用户名缓存键前缀
+     */
+    public const USERNAME_CACHE_PREFIX = 'user:name:';
+
+    /**
+     * 创建新用户
      *
+     * @param array $data 用户信息
      * @return Json {"code":"00000","data":{"id":1}}
      * @throws BusinessException 用户名已存在
      */
-    public function create()
+    public function create(array $data): Json
     {
-        // ...
+        // 用户名查重
     }
 }
 ```
 
 ---
 
-## Part 11: 代码质量检查清单
+## 代码质量检查清单
 
 - [ ] 目录使用小写+下划线，类名驼峰法
 - [ ] 数据表和字段使用小写+下划线

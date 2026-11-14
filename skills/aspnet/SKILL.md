@@ -1,21 +1,11 @@
 ---
 name: aspnet
-description: ASP.NET Core backend development standards. Use this skill when developing ASP.NET Core projects, implementing REST APIs, using Entity Framework Core, or JWT authentication.
+description: 用于 ASP.NET Core 后端的开发、审查与重构，涵盖 REST API、Entity Framework Core 数据访问、JWT 认证与统一响应。适用于新增接口、调整实体或服务层实现时；技术选型以仓库现状为准。
 ---
 
 # ASP.NET Core 后端开发规范
 
-## 触发条件
-
-- Develop ASP.NET Core projects
-- Implement REST APIs
-- Use Entity Framework Core for data access
-- Implement JWT authentication
-- Implement permission control
-
----
-
-## Part 1: 技术栈
+## 技术栈
 
 | 层 | 选型 | 说明 |
 |----|------|------|
@@ -29,11 +19,13 @@ description: ASP.NET Core backend development standards. Use this skill when dev
 
 ---
 
-## Part 2: 目录结构
+## 目录结构
+
+项目集名称（`App.Api` / `App.Application` / `App.Domain` / `App.Infrastructure`）是占位写法，实际前缀以目标仓库的解决方案命名为准，层间依赖关系不变。
 
 ```
 src/
-├── Youlai.Api/                     # API 层（Controller + 中间件）
+├── App.Api/                     # API 层（Controller + 中间件）
 │   ├── Program.cs                  # 启动配置
 │   ├── Controllers/                # 按模块分目录，复数命名
 │   │   ├── Auth/{AuthController, WxMaAuthController}
@@ -46,7 +38,7 @@ src/
 │   ├── Security/                   # CurrentUser, HasPermAttribute, JwtExtensions, PermissionAuthorizationHandler
 │   └── Swagger/                    # FileUploadOperationFilter
 │
-├── Youlai.Application/            # 应用层（Service + DTO）
+├── App.Application/            # 应用层（Service + DTO）
 │   ├── DependencyInjection.cs
 │   ├── Auth/                       # IAuthService, AuthService, WxMaAuthService + Models/
 │   ├── Common/                     # ILoggingService, SseService
@@ -57,30 +49,30 @@ src/
 │   ├── Security/                   # ICurrentUser, JwtTokenManager, DataPermissionService + Models/
 │   └── System/                     # IUserService, UserService 等 + Models/{User,Role,Menu,Dept,...}/
 │
-├── Youlai.Domain/                  # 领域层（最薄，无依赖）
+├── App.Domain/                  # 领域层（最薄，无依赖）
 │   ├── Entities/                   # SysUser, SysRole, SysMenu 等
 │   └── Enums/                      # ActionType, LogModule, MenuType
 │
-├── Youlai.Infrastructure/          # 基础设施层
+├── App.Infrastructure/          # 基础设施层
 │   ├── DependencyInjection.cs
 │   ├── Persistence/AppDbContext.cs
 │   ├── FileStorage/                # LocalFileStorage, MinioFileStorage
 │   └── CodegenTemplates/           # Scriban 模板
 │
-└── tests/Youlai.Api.Tests/         # 集成测试
+└── tests/App.Api.Tests/         # 集成测试
 ```
 
 **设计原则**：
-- `Youlai.Domain` 是最薄层，不依赖任何层
-- `Youlai.Application` 依赖 `Domain`，不依赖 `Api` 和 `Infrastructure`
-- `Youlai.Infrastructure` 实现接口，依赖 `Application`
-- `Youlai.Api` 作为入口，组合所有层
+- `App.Domain` 是最薄层，不依赖任何层
+- `App.Application` 依赖 `Domain`，不依赖 `Api` 和 `Infrastructure`
+- `App.Infrastructure` 实现接口，依赖 `Application`
+- `App.Api` 作为入口，组合所有层
 
 ---
 
-## Part 3: 命名规范
+## 命名规范
 
-### 3.1 文件命名
+### 文件命名
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -91,7 +83,7 @@ src/
 | DTO | 功能 + 类型后缀 | `UserForm.cs`, `UserVO.cs` |
 | Enums | PascalCase + 无后缀 | `ActionType.cs` |
 
-### 3.2 类命名
+### 类命名
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -110,7 +102,7 @@ src/
 | `Query` | 查询参数 | `UserQuery`, `RolePageQuery` |
 | `Dto` | 传输对象 | `CurrentUserDto`, `ExcelResultDto` |
 
-### 3.3 方法命名
+### 方法命名
 
 | 动作 | 前缀 | 示例 |
 |------|------|------|
@@ -122,7 +114,7 @@ src/
 | 删除 | Delete | `DeleteUserAsync()` |
 | 下拉选项 | GetXxxOptions | `GetUserOptionsAsync()` |
 
-### 3.4 变量命名
+### 变量命名
 
 | 类型 | 规范 | 示例 |
 |------|------|------|
@@ -135,9 +127,9 @@ src/
 
 ---
 
-## Part 4: RESTful API 规范
+## RESTful API 规范
 
-### 4.1 标准 CRUD 路径
+### 标准 CRUD 路径
 
 | 操作 | 方法 | 路径 | 说明 |
 |------|------|------|------|
@@ -150,7 +142,7 @@ src/
 | 批量删除 | `DELETE` | `/api/v1/users/batch` | Body: `List<long>` |
 | 下拉选项 | `GET` | `/api/v1/users/options` | 返回 `List<OptionType>` |
 
-### 4.2 Controller 模板
+### Controller 模板
 
 ```csharp
 [ApiController]
@@ -201,9 +193,9 @@ public class UserController : ControllerBase
 
 ---
 
-## Part 5: 响应格式与异常处理
+## 响应格式与异常处理
 
-### 5.1 统一响应
+### 统一响应
 
 ```csharp
 public class Result<T>
@@ -225,7 +217,7 @@ public class PageResult<T>
 }
 ```
 
-### 5.2 业务异常
+### 业务异常
 
 ```csharp
 public class BusinessException : Exception
@@ -234,7 +226,7 @@ public class BusinessException : Exception
 }
 ```
 
-### 5.3 全局异常处理
+### 全局异常处理
 
 ```csharp
 public class ExceptionMiddleware
@@ -261,7 +253,7 @@ public class ExceptionMiddleware
 
 ---
 
-## Part 6: 实体规范
+## 实体规范
 
 ```csharp
 public abstract class BaseEntity
@@ -286,7 +278,7 @@ public class SysUser : BaseEntity
 
 ---
 
-## Part 7: Service 规范
+## Service 规范
 
 ```csharp
 public interface IUserService
@@ -335,9 +327,9 @@ public class UserService : IUserService
 
 ---
 
-## Part 8: 认证规范
+## 认证规范
 
-### 8.1 JWT 配置
+### JWT 配置
 
 ```csharp
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -356,7 +348,7 @@ builder.Services.AddAuthorization(options => {
 });
 ```
 
-### 8.2 权限校验
+### 权限校验
 
 ```csharp
 // Controller 中使用 Policy 进行权限校验
@@ -366,7 +358,7 @@ builder.Services.AddAuthorization(options => {
 // sys:user:create / sys:user:edit / sys:user:delete / sys:role:list / sys:menu:assign
 ```
 
-### 8.3 当前用户
+### 当前用户
 
 ```csharp
 public interface ICurrentUser
@@ -386,7 +378,7 @@ public class CurrentUser : ICurrentUser
 
 ---
 
-## Part 9: 注释规范
+## 注释规范
 
 - **公共方法用 `/// <summary>` XML 注释**（IDE 智能提示可识别）
 - Swagger 使用 `[SwaggerOperation(Summary = "...")]`
@@ -413,7 +405,7 @@ public class UserController : ControllerBase
 
 ---
 
-## Part 10: 代码质量检查清单
+## 代码质量检查清单
 
 - [ ] 遵循 RESTful API 路径规范
 - [ ] 使用统一响应格式

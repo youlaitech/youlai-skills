@@ -1,58 +1,57 @@
 # 注释
 
-默认使用简洁中文，技术标识保留原文。注释补充代码无法直接表达的信息；先改善命名，不靠注释解释含糊名称。
+默认使用简洁中文，技术标识保留原文。以下多行格式及适用范围是本项目约定。
 
-## 何时需要
+## 形式
 
-| 场景 | 必须说明的信息 |
-| --- | --- |
-| 业务限制、特殊分支、非显然取舍 | 原因、触发条件和边界 |
-| 共享 API、Store action、组合函数、组件 props/emits | 名称与类型未表达的单位、前置条件、副作用或失败行为 |
-| 平台兼容、临时绕过 | 适用平台/版本、依据、移除条件 |
-| 字段、枚举、协议映射 | 不能从命名直接判断的业务含义或服务端约定 |
+| 成员                                                   | 形式                                 |
+| ------------------------------------------------------ | ------------------------------------ |
+| 业务函数、API 方法、Store action、组合函数及其私有方法 | 多行 JSDoc                           |
+| 类、类型、接口、枚举，包括内部声明                     | 多行 JSDoc                           |
+| props、interface/type 字段、枚举成员                   | 简短时可用单行 JSDoc，多个约束时展开 |
+| ref、computed、局部变量、实现原因                      | `//`；自解释的可省略                 |
+| 生命周期、watch 和请求选项里的匿名回调                 | 不单独添加方法文档                   |
 
-名称和类型已表达完整的简单函数、赋值、模板节点不补重复说明；不要求每个方法、ref 或文件都写注释。
-
-## 写法
-
-注释形式按「是否对外暴露」选择，不按重要程度选择：`/** */`（JSDoc）有工具链语义（IDE 悬浮提示、文档生成），只写在会被外部消费的成员上；组件内部私有实现用单行 `//`，避免文档注释泛滥稀释公开 API。
-
-| 成员 | 注释形式 |
-| --- | --- |
-| 对外暴露：`defineProps` / `defineEmits` / `defineExpose`、`export` 的函数 / 类型 / 常量、Store 对外暴露的 state / getter / action | `/** */` |
-| 组件内部：`computed`、`ref`、私有函数、局部变量、页面与组件 `<script setup>` 内部成员 | `//` |
+业务方法无论是否导出，都用 `/**`、正文、`*/` 分别占行的形式。不能因为函数私有或名称清楚就改成单行 JSDoc。
 
 ```ts
-// 正确：props（对外暴露）用 JSDoc
-interface Props {
-  /** 契约 images：图片数组，数组顺序即展示顺序，首图即默认封面 */
-  images: ProductImage[];
+/**
+ * 发送验证码并启动重发倒计时。
+ */
+async function sendCode() {
+  await SmsAPI.sendCode(mobile.value);
+  countdown.start();
 }
 
-// 正确：内部 computed 用单行注释
-// 是否可提交：选齐 + 可售 + 库存已知且足量 + 数量合法
-const canConfirm = computed(() => ...);
+/**
+ * 短信登录凭证。
+ */
+interface SmsLoginParams {
+  /** 接收登录验证码的手机号 */
+  mobile: string;
+}
 
-// 错误：私有成员写 JSDoc，公开 API 的文档提示被稀释
-/** 是否可提交：选齐 + 可售 + 库存已知且足量 + 数量合法 */
-const canConfirm = computed(() => ...);
+// 微信端在页面布局完成后再测量胶囊位置。
+onReady(measureNavigationBar);
 ```
 
-- TS 声明文档用 `/** ... */`，放在声明前：符号级（对外函数、接口、类型、Store action、props）用标准多行格式（`/**` 首行、` * 内容`、` */` 尾行），字段级用单行 `/** 说明 */` 置于上方。实现原因用相邻的 `//`。模板用 `<!-- ... -->`，样式用 `/* ... */`。
-- 文档先写一句用途或约束；只有存在额外信息时才加 `@param name - 说明`、`@returns`、`@throws`，不重复 TS 类型或编造错误行为。
-- `TODO` 表示待完成事项，`FIXME` 表示已知缺陷；写明具体事项与完成条件，有现成 issue 时附真实链接。
-- 检查规则抑制注释限定最小作用域，说明原因；临时处理补移除条件。
+## 内容
 
-格式依据：[TSDoc @param](https://tsdoc.org/pages/tags/param/)、[Google TypeScript 注释建议](https://google.github.io/styleguide/tsguide.html#comments)。中文及适用范围为本项目约定。
+- 每个业务方法用一句话说明具体动作；先改善命名，不靠长注释弥补职责不清。
+- 有真实的单位、前置条件、副作用或失败行为时再补一句，不抄写实现步骤。
+- `@param`、`@returns`、`@throws` 只补充类型未表达的信息。
+- 平台差异写清目标平台及实际原因；不写没有验证过的兼容性结论。
+- 事务、并发、计时器和迟到回调的必要约束用相邻的短行注释。
+- 长流程、使用示例、兼容决策放 `docs`。
+- 文件头只说明无法从文件名看出的职责或共用关系，不重复「用户类型定义」「工具函数」；保留许可证。
+- 示例按需标记「查询条件」「表单配置」「自定义插槽」，不逐行翻译模板。
+- 删除过期注释、装饰分隔线和注释掉的旧代码，不维护逐文件变更流水。
+- TODO / FIXME 必须描述可执行的事项；能直接修复的不要留下标记。
 
-## 清理与维护
+Store 的 ref/computed 变量需要解释时用行注释；动作方法仍使用多行文档。类型字段说明按复杂度选择单行或多行，不重复类型名称。
 
-- 修改行为时同步更新相关注释；删除过期说明和已完成 TODO，不保留大段注释掉的旧代码。
-- 不添加装饰性分隔线、逐行翻译代码、空洞的“处理数据/初始化”说明或重复文件名的头注释。
-- 不维护逐文件 `@author`、`@since`、日期、变更流水；历史交给版本控制，许可证和生成器要求的头注释保留。
+## 条件编译
 
-## uni-app 编译指令
+`#ifdef/#ifndef/#endif` 是编译指令，不能当作无用注释删除。脚本使用行注释，模板使用 HTML 注释，样式使用块注释；保持标识和配对完整。
 
-`#ifdef/#ifndef/#endif` 是编译指令，不按普通注释清理。保持平台标识、配对及编译前后语法有效；脚本使用行注释，模板使用 HTML 注释，样式（含 SCSS）使用块注释。
-
-依据：[uni-app 条件编译](https://uniapp.dcloud.net.cn/tutorial/platform.html#preprocessor)。
+参考：[uni-app 条件编译](https://uniapp.dcloud.net.cn/tutorial/platform.html#preprocessor)、[TSDoc @param](https://tsdoc.org/pages/tags/param/)、[Google TypeScript 注释说明](https://google.github.io/styleguide/tsguide.html#make-comments-that-actually-add-information)。方法一律展开多行属于项目约定。

@@ -56,6 +56,9 @@ const selectConfig = {
   ],
 };
 
+/**
+ * 保存用户选择结果。
+ */
 function handleConfirm(selection: UserItem[]) {
   // 按业务需要保存 ID、行数据或展示文本
 }
