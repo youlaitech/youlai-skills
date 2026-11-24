@@ -5,6 +5,8 @@ description: 用于 ASP.NET Core 后端的开发、审查与重构，涵盖 REST
 
 # ASP.NET Core 后端开发规范
 
+写代码前先看同类 Controller 与 Service 实现；已有的 DTO、中间件与配置直接复用，不重复封装。
+
 ## 技术栈
 
 | 层 | 选型 | 说明 |

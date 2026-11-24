@@ -5,6 +5,8 @@ description: 用于 Django REST Framework 后端的开发、审查与重构，�
 
 # Django REST Framework 后端开发规范
 
+写代码前先看同类 models、serializers 与 views 实现；已有的 mixin、过滤器与工具函数直接复用，不重复封装。
+
 ## 技术栈
 
 | 层 | 选型 | 说明 |

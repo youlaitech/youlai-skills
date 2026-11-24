@@ -7,6 +7,8 @@ description: 用于 ThinkPHP 后端的开发、审查与重构，涵盖 REST API
 
 > 参考：[ThinkPHP 8.0 开发规范](https://doc.thinkphp.cn/v8_0/development_specifications.html) | [PSR-4 自动加载](https://www.php-fig.org/psr/psr-4/)
 
+写代码前先看同类 controller、model、service 与 validate 实现；已有的公共函数与配置直接复用，不重复封装。
+
 ## 技术栈
 
 | 层 | 选型 | 说明 |
