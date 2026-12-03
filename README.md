@@ -53,6 +53,7 @@ npx skills add youlaitech/youlai-skills --skill vue3-element-admin spring-boot u
 | -------------------------------------------- | ------------------------------------------ |
 | [mysql-design](skills/mysql-design/SKILL.md) | MySQL 表、字段、索引与数据库命名           |
 | [doc-standard](skills/doc-standard/SKILL.md) | 项目使用指南、组件参考、代码示例和部署文档 |
+| [readme-craft](skills/readme-craft/SKILL.md) | 开源项目 README、仓库简介与项目介绍页      |
 | [blog-writing](skills/blog-writing/SKILL.md) | 中文技术博客的组织、讲解和精简             |
 | [git-version](skills/git-version/SKILL.md)   | 提交信息、版本号、标签和变更记录           |
 
