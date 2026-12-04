@@ -15,7 +15,8 @@
 | 易混单位         | 单位进入名称                            | `timeoutSeconds`、`sizeBytes`             |
 | 查询与分页       | `XxxQuery`、`PageQuery`                 | `UserQuery extends PageQuery`             |
 | 列表、详情、表单 | `XxxItem`、`XxxDetail`、`XxxForm`       | `UserItem`、`UserForm`                    |
-| 事件适配         | 局部 `handleXxx`                        | `handleRowAction`                         |
+| 事件适配         | 模板事件 `handleXxx`；第三方/生命周期/WS 回调 `onXxx` | `handleRowAction`、`onMessage`、`onSuccess` |
+| 页面取数         | 拉列表统一 `fetchData`；搜索 `search` 回第一页；刷新 `refresh` 保留当前页 | `fetchData()`、`handleQuery` 内调 `search` |
 | 公开动作         | 动词表达用途，不绑定点击方式            | `openEdit`、`search`、`refresh`           |
 | 指定值与反转     | 分别使用 `set` 与 `toggle`              | `setThemeMode(mode)`、`toggleThemeMode()` |
 
@@ -43,9 +44,19 @@
 
 ## Vue、样式与注释
 
-使用 `<script setup lang="ts">`，SFC 块按 `template` → `script` → `style` 排列。
+使用 `<script setup lang="ts">`，SFC 块按 `template` → `script` → `style` 排列；块标签属性顺序固定为 `<script setup lang="ts">`、`<style lang="scss" scoped>`（ESLint `vue/attributes-order` 与 `vue/block-lang` 强制）。
 
-优先复用 `page-container`、`page-search`、`page-content`、`page-toolbar` 和主题变量。一次性布局可用 UnoCSS；重复布局提取公共类或组件。有状态、嵌套、媒体查询和第三方覆盖时用语义类与 scoped SCSS。同一属性只在一处维护，不为清理代码添加装饰性界面。
+图标：静态图标显式 `import { Xxx } from "@element-plus/icons-vue"`，不做全局注册；动态图标名（菜单、标签页、表格列、图标选择器）经 `@/utils/ep-icons` 的 `resolveEpIcon` 异步解析，清单用 `getEpIconNames()` 异步获取。
+
+间距：padding / margin / gap 取 4px 基网刻度（`$spacing-1..6` = 4/8/12/16/20/24px），更大间距取 4 的倍数；边框 1px、光学微调 2px 豁免。存量非刻度值冻结只减不增，新代码必须取刻度值。评审约定，不做机检。
+
+富文本：`v-html` 绑定值必须先经 `DOMPurify.sanitize(content, { USE_PROFILES: { html: true } })` 净化，禁止直接绑定后端返回的 HTML。
+
+类型声明：`types/auto-imports.d.ts` 与 `types/components.d.ts` 关闭自动生成（`dts: false`），手工维护快照随组件变更同步提交，避免多人协作时插件重写产生提交噪音。
+
+菜单页面文件路径是 `sys_menu.component` 的 DB 契约，不得单独改名；确需改名同步全部后端 SQL、mock 与存量库迁移。
+
+优先复用 `page-container`、`page-search`、`page-content`、`page-toolbar` 和主题变量。单声明、无复用、非状态钩子、非 `:deep` 的私有样式必须用 UnoCSS 原子类（`w-full`、`cursor-pointer`、`mb-4`），禁止起私有类名写一条规则；同一元素原子类 ≤3，超过提炼 BEM。重复布局提取公共类或组件。有状态、嵌套、媒体查询和第三方覆盖时用语义类与 scoped SCSS。同一属性只在一处维护，不为清理代码添加装饰性界面。
 
 公共类描述结构与视觉角色，不描述业务内容或数据字段，标准是不了解业务也能读懂类名。页面私有 scoped 样式可以沿用业务名，提取为公共类时按角色重命名。
 
